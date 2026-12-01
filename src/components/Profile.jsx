@@ -1,8 +1,11 @@
 import { PROFILE as FALLBACK } from '../data/works.js'
 import SmartImage from './SmartImage.jsx'
+import { findFilmIndex } from '../lib/matchFilm.js'
 
-export default function Profile({ profile }) {
+export default function Profile({ profile, films = [], onOpenFilm }) {
   const PROFILE = profile ?? FALLBACK
+  // 影片板块里有同名作品时，这条经历就能点进去 / Film 탭에 같은 작품이 있으면 클릭해서 열 수 있음
+  const linkable = (title) => Boolean(onOpenFilm) && findFilmIndex(films, title) >= 0
   return (
     <section className="wrap profile" id="about">
       <header className="sechead">
@@ -67,10 +70,18 @@ export default function Profile({ profile }) {
             <h4 className="block__head">Film Credits / 影片经历</h4>
             {PROFILE.credits.map((c) => (
               <div className="row" key={c.title}>
-                <div>
-                  <div className="row__main">{c.title}</div>
-                  <div className="row__sub">{c.role}</div>
-                </div>
+                {linkable(c.title) ? (
+                  <button className="row__link" onClick={() => onOpenFilm(c.title)}>
+                    <span className="row__main">{c.title} <span className="row__go" aria-hidden="true">→</span></span>
+                    <span className="row__sub">{c.role}</span>
+                    <span className="row__hint">点开看这部片 / 이 작품 보기</span>
+                  </button>
+                ) : (
+                  <div>
+                    <div className="row__main">{c.title}</div>
+                    <div className="row__sub">{c.role}</div>
+                  </div>
+                )}
                 <span className="row__tag">{c.kind}</span>
               </div>
             ))}

@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
 import SmartImage from './SmartImage.jsx'
+import { youtubeEmbed } from '../lib/youtube.js'
 
 /** 作品详情：左图 + 右说明 两栏（手机端上下堆叠） */
 export default function WorkDetail({ works, index, onClose, onStep }) {
   const work = works[index]
   const num = String(index + 1).padStart(2, '0')
+  // 视频字段可以是上传的文件，也可以是 YouTube 链接 / 영상 필드는 업로드 파일 또는 YouTube 링크
+  const embed = youtubeEmbed(work?.video)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -37,7 +40,17 @@ export default function WorkDetail({ works, index, onClose, onStep }) {
       <div className="wrap">
         <div className="detail__grid">
           <div className="detail__media">
-            {work.video ? (
+            {embed ? (
+              <iframe
+                className="detail__video"
+                src={embed}
+                title={work.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            ) : work.video ? (
               <video
                 className="detail__video"
                 controls

@@ -1,4 +1,5 @@
 import SmartImage from './SmartImage.jsx'
+import { youtubeThumb } from '../lib/youtube.js'
 
 /** 卡片统一用 3:2 横版，整站一个形状，行列才能完全对齐。
  *  超出的部分裁切掉，点进详情仍是完整图。
@@ -14,7 +15,7 @@ export default function WorkCard({ work, index, onOpen, bare = false }) {
     <button className="card" onClick={() => onOpen(index)} aria-label={`查看作品 ${num} ${work.title}`}>
       <div className="card__frame" style={{ aspectRatio: CARD_RATIO }}>
         <span className="card__index" aria-hidden="true">{num}</span>
-        <SmartImage src={work.image} alt={work.title} index={num} ratio={CARD_RATIO} />
+        <SmartImage src={work.image || youtubeThumb(work.video)} alt={work.title} index={num} ratio={CARD_RATIO} />
         {work.video && <span className="card__play" aria-hidden="true">▶</span>}
         <span className="card__view" aria-hidden="true">{work.video ? 'Play' : 'View'}</span>
       </div>

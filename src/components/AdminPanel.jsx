@@ -381,9 +381,6 @@ export default function AdminPanel({ onClose, onChanged, contentSource }) {
 
   const list = tab === 'projects' ? projects : works.filter((w) => w.kind === tab)
   const isProjects = tab === 'projects'
-  // 项目分组隶属于 Images：主标签只有 Film / Images / Profile
-  // 프로젝트 그룹은 Images 소속: 메인 탭은 Film / Images / Profile 뿐
-  const inImages = tab === 'image' || tab === 'projects'
   const stillCount = (projectId) => works.filter((w) => w.kind === 'image' && w.project_id === projectId).length
 
   // 静帧按项目分组显示（和网站 Images 页结构一致）
@@ -458,8 +455,8 @@ export default function AdminPanel({ onClose, onChanged, contentSource }) {
         )}
 
         <div className="admin__tabs" role="tablist">
-          {[['film', 'Film 影片'], ['image', 'Images 图片'], ['assignments', 'Projects 项目'], ['profile', 'Profile 简介']].map(([id, label]) => {
-            const selected = id === 'image' ? inImages : tab === id
+          {[['film', 'Film 影片'], ['assignments', 'Projects 项目'], ['profile', 'Profile 简介']].map(([id, label]) => {
+            const selected = tab === id
             return (
               <button
                 key={id}
@@ -472,16 +469,6 @@ export default function AdminPanel({ onClose, onChanged, contentSource }) {
             )
           })}
         </div>
-
-        {inImages && (
-          <div className="admin__subtabs" role="tablist" aria-label="Images">
-            {[['image', '静帧 Stills / 스틸'], ['projects', '分组 Groups / 그룹']].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); resetForm(id) }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
 
         {err && <p className="auth__error admin__msg">{err}</p>}
         {msg && <p className="auth__notice admin__msg">{msg}</p>}
@@ -544,7 +531,7 @@ export default function AdminPanel({ onClose, onChanged, contentSource }) {
                 </MediaField>
                 {tab === 'film' && (
                   <MediaField
-                    label="视频 Video（可选，可在网页里压缩 / 선택, 웹에서 압축 가능）" field="video_url" form={form} setForm={setForm}
+                    label="视频 Video（上传文件，或直接贴 YouTube 链接 / 파일 업로드 또는 YouTube 링크）" field="video_url" form={form} setForm={setForm}
                     busy={busy} onUpload={handleUpload} accept="video/*"
                   >
                     {videoPrep && !progress && (

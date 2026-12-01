@@ -274,14 +274,27 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: grayscale(1) contrast(1.08) brightness(0.98);
+  /* 图片保持原本的颜色 / 이미지는 원래 색 그대로 */
   transform: scale(1);
-  transition: filter 0.55s cubic-bezier(0.2, 0.7, 0.3, 1), transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 .card:hover .card__img,
-.card:focus-visible .card__img {
-  filter: grayscale(0) saturate(1.45) contrast(1.12);
-  transform: scale(1.055);
+.card:focus-visible .card__img { transform: scale(1.04); }
+
+/* 悬停时卡片轻轻浮起，像从页面上剥离一层
+   호버 시 카드가 살짝 떠올라 페이지에서 한 겹 분리된 느낌 */
+.card__frame {
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.2, 0.7, 0.3, 1),
+    border-color 0.4s ease;
+  will-change: transform;
+}
+.card:hover .card__frame,
+.card:focus-visible .card__frame {
+  transform: perspective(1100px) translateY(-8px) rotateX(2.2deg) scale(1.012);
+  box-shadow: 0 20px 36px -14px rgba(13, 13, 13, 0.34), 0 4px 10px -4px rgba(13, 13, 13, 0.18);
+  border-color: var(--ink-15);
 }
 .card__index {
   position: absolute;
@@ -526,7 +539,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   object-position: center;
   filter: saturate(1.15) contrast(1.04);
 }
-.detail__video { width: 100%; height: auto; display: block; background: #000; aspect-ratio: 16 / 9; }
+.detail__video { width: 100%; height: auto; display: block; background: #000; aspect-ratio: 16 / 9; border: 0; }
 .detail__body { position: sticky; top: calc(var(--nav-h) + 28px); }
 .detail__index {
   font-family: var(--display);
@@ -576,8 +589,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-bottom: 2px solid var(--ink);
 }
 .profile__photo { border: 1px solid var(--ink-15); background: var(--paper-2); }
-.profile__photo img { width: 100%; filter: grayscale(1) contrast(1.08); transition: filter 0.6s; }
-.profile__photo:hover img { filter: grayscale(0) saturate(1.4); }
+.profile__photo img { width: 100%; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.profile__photo { overflow: hidden; }
+.profile__photo:hover img { transform: scale(1.03); }
 /* 姓名下方：中文简介 + 英文阐述 */
 .profile__bio {
   font-size: clamp(16px, 1.4vw, 19px);
@@ -613,10 +627,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   object-fit: contain;
   background: none;
   border: none;
-  opacity: 0.82;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-.laurels__img:hover { opacity: 1; transform: scale(1.06); }
+.laurels__img:hover { transform: scale(1.06); }
 
 .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 4vw, 64px); padding-top: clamp(30px, 4vw, 56px); }
 .block + .block { margin-top: clamp(30px, 4vw, 52px); }
@@ -638,8 +651,40 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-bottom: var(--rule);
   align-items: baseline;
 }
-.row__main { font-weight: 500; font-size: 15px; }
-.row__sub { font-size: 13.5px; color: var(--ink-60); margin-top: 2px; line-height: 1.5; }
+.row__main { font-weight: 500; font-size: 15px; display: block; }
+
+/* 能跳到影片板块的那几条经历 / Film 탭으로 이동 가능한 필모 항목 */
+.row__link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.row__link:hover .row__main,
+.row__link:focus-visible .row__main { color: var(--key); }
+.row__go {
+  display: inline-block;
+  color: var(--key);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.row__link:hover .row__go,
+.row__link:focus-visible .row__go { opacity: 1; transform: translateX(0); }
+.row__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--key);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.row__link:hover .row__hint,
+.row__link:focus-visible .row__hint { opacity: 1; }
+.row__link:focus-visible { outline: 2px solid var(--key); outline-offset: 3px; }
+.row__sub { display: block; font-size: 13.5px; color: var(--ink-60); margin-top: 2px; line-height: 1.5; }
 .row__tag {
   font-family: var(--label);
   font-size: 12px;

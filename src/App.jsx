@@ -1,9 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { PROFILE, TABS, FILMS, IMAGE_GROUPS } from './data/works.js'
+import { PROFILE, TABS, FILMS } from './data/works.js'
 import { loadContent } from './lib/content.js'
 import { useSwipeTabs } from './lib/useSwipeTabs.js'
+import { findFilmIndex } from './lib/matchFilm.js'
 import FilmSection from './components/FilmSection.jsx'
-import ImageSection from './components/ImageSection.jsx'
 import AssignmentSection from './components/AssignmentSection.jsx'
 import Profile from './components/Profile.jsx'
 import WorkDetail from './components/WorkDetail.jsx'
@@ -20,7 +20,7 @@ export default function App() {
   const [user, setUser] = useState(null)
   // 内容：先用代码里的示例数据渲染，再尝试从 Supabase 覆盖
   // 콘텐츠: 먼저 샘플 데이터로 렌더링 후 Supabase 에서 덮어쓰기 시도
-  const [content, setContent] = useState({ source: 'static', films: FILMS, groups: IMAGE_GROUPS, profile: PROFILE })
+  const [content, setContent] = useState({ source: 'static', films: FILMS, profile: PROFILE })
   const profile = content.profile ?? PROFILE
 
   const refreshContent = useCallback(() => {
@@ -85,6 +85,16 @@ export default function App() {
   }, [])
 
   const openDetail = useCallback((list, index) => setDetail({ list, index }), [])
+
+  // 简介里的影片经历 → 切到影片板块并打开对应作品
+  // 프로필의 필모 → Film 탭으로 전환 후 해당 작품 열기
+  const openFilmFromCredit = useCallback((creditTitle) => {
+    const films = content.films ?? []
+    const index = findFilmIndex(films, creditTitle)
+    if (index < 0) return
+    setTab('film')
+    setDetail({ list: films, index })
+  }, [content.films])
 
   const step = useCallback(
     (delta) =>
@@ -167,9 +177,8 @@ export default function App() {
 
         {/* ---------- TAB PANELS（手机可左右滑动切换 / 모바일 스와이프 가능）---------- */}
         <div ref={panelRef} className="swipe-panel">
-          {tab === 'profile' && <Profile profile={profile} />}
+          {tab === 'profile' && <Profile profile={profile} films={content.films} onOpenFilm={openFilmFromCredit} />}
           {tab === 'film' && <FilmSection films={content.films} onOpen={(i) => openDetail(content.films, i)} />}
-          {tab === 'images' && <ImageSection groups={content.groups} onOpen={openDetail} />}
           {tab === 'assignments' && <AssignmentSection assignments={content.assignments} />}
         </div>
       </main>
