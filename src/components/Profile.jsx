@@ -1,12 +1,57 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { PROFILE as FALLBACK } from '../data/works.js'
 import SmartImage from './SmartImage.jsx'
 import ToolMark from './ToolMark.jsx'
 import { findFilmIndex } from '../lib/matchFilm.js'
+import { youtubeThumb } from '../lib/youtube.js'
 
 export default function Profile({ profile, films = [], onOpenFilm }) {
   const PROFILE = profile ?? FALLBACK
   // 影片板块里有同名作品时，这条经历就能点进去 / Film 탭에 같은 작품이 있으면 클릭해서 열 수 있음
   const linkable = (title) => Boolean(onOpenFilm) && findFilmIndex(films, title) >= 0
+
+  // 鼠标划过影片经历时，左侧浮出那部片的海报
+  // 필모에 마우스를 올리면 왼쪽에 해당 작품의 포스터가 떠오름
+  const colsRef = useRef(null)
+  const peekRef = useRef(null)
+  const peekYRef = useRef(null)
+  const [peek, setPeek] = useState(null)
+
+  // 触屏没有悬停，强行显示只会挡住内容
+  // 터치 기기에는 호버가 없어 강제로 띄우면 내용만 가림
+  const canHover =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true
+
+  const showPeek = useCallback((title, e) => {
+    if (!canHover || !colsRef.current) return
+    const film = films[findFilmIndex(films, title)]
+    const src = film?.image || youtubeThumb(film?.video)
+    if (!src) return
+    const row = e.currentTarget.getBoundingClientRect()
+    const cols = colsRef.current.getBoundingClientRect()
+    peekYRef.current = row.top + row.height / 2 - cols.top
+    setPeek({ src })
+  }, [canHover, films])
+
+  const hidePeek = useCallback(() => setPeek(null), [])
+
+  /** 把海报收进容器范围，别探出上下边
+   *  포스터를 컨테이너 범위 안으로 넣어 위아래로 벗어나지 않게 함 */
+  const placePeek = useCallback(() => {
+    const el = peekRef.current
+    const cols = colsRef.current
+    if (!el || !cols || peekYRef.current == null) return
+    const half = el.offsetHeight / 2
+    const max = cols.offsetHeight - half
+    el.style.top = `${Math.min(Math.max(peekYRef.current, half), Math.max(half, max))}px`
+  }, [])
+
+  // 第一次划过某张海报时图片还没加载完，此时高度是 0，夹取会算错，
+  // 所以图片加载完要再算一次（onLoad 里也调一次 placePeek）。
+  // 처음 보는 포스터는 아직 로드 전이라 높이가 0 이고 보정이 틀어지므로,
+  // 이미지가 로드된 뒤 한 번 더 계산한다(onLoad 에서도 placePeek 호출).
+  useLayoutEffect(placePeek, [peek, placePeek])
   return (
     <section className="wrap profile" id="about">
       <header className="sechead">
@@ -38,7 +83,7 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
         ))}
       </div>
 
-      <div className="cols">
+      <div className="cols" ref={colsRef} onMouseLeave={hidePeek} onBlur={hidePeek}>
         <div>
           <div className="block">
             <h4 className="block__head">Education / 教育背景</h4>
@@ -82,9 +127,17 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
           <div className="block">
             <h4 className="block__head">Film Credits / 影片经历</h4>
             {PROFILE.credits.map((c) => (
-              <div className="row" key={c.title}>
+              <div
+                className="row"
+                key={c.title}
+                onMouseEnter={(e) => (linkable(c.title) ? showPeek(c.title, e) : hidePeek())}
+              >
                 {linkable(c.title) ? (
-                  <button className="row__link" onClick={() => onOpenFilm(c.title)}>
+                  <button
+                    className="row__link"
+                    onClick={() => onOpenFilm(c.title)}
+                    onFocus={(e) => showPeek(c.title, e)}
+                  >
                     <span className="row__main">{c.title} <span className="row__go" aria-hidden="true">→</span></span>
                     <span className="row__sub">{c.role}</span>
                   </button>
@@ -120,6 +173,13 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
 
         </div>
 
+        {peek && (
+          <figure className="peek" ref={peekRef} aria-hidden="true">
+            <span className="peek__frame">
+              <img className="peek__img" src={peek.src} alt="" decoding="async" onLoad={placePeek} />
+            </span>
+          </figure>
+        )}
       </div>
     </section>
   )

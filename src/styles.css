@@ -588,7 +588,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    inset 阴影画在背景之上、子元素之下，会被图片盖掉，所以单独用一层覆在图片上方。
    네 변의 쿠션 질감: 윗변은 빛을 받고 아랫변·양옆은 안쪽으로 어두워져 가장자리가 부푼 느낌.
    inset 그림자는 자식 요소 아래에 그려져 이미지에 가리므로, 이미지 위에 별도 레이어로 올린다. */
-.arc__card::after {
+.arc__card::after,
+.peek__frame::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -904,7 +905,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .laurels__img:hover { transform: scale(1.06); }
 
-.cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 4vw, 64px); padding-top: clamp(30px, 4vw, 56px); }
+.cols { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 4vw, 64px); padding-top: clamp(30px, 4vw, 56px); }
 .block + .block { margin-top: clamp(30px, 4vw, 52px); }
 .block__head {
   font-family: var(--label);
@@ -916,6 +917,42 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding-bottom: 8px;
   margin-bottom: 4px;
 }
+/* 鼠标划过影片经历时，左栏浮出那部片的海报。
+   只在有鼠标的设备上出现，触屏不显示（会挡住内容）。
+   필모에 마우스를 올리면 왼쪽 단에 해당 작품의 포스터가 떠오른다.
+   마우스가 있는 기기에서만 표시하며 터치에서는 내용을 가리므로 띄우지 않는다. */
+.peek {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: clamp(168px, 19vw, 260px);
+  margin: 0;
+  /* 浮层不该吃掉鼠标事件，否则它一盖住行就会触发 mouseleave 导致闪烁
+     레이어가 포인터 이벤트를 가로채면 행을 덮는 순간 mouseleave 가 나며 깜빡인다 */
+  pointer-events: none;
+  /* 在不同经历之间移动时平滑滑过去，而不是跳一下
+     항목 사이를 옮길 때 튀지 않고 부드럽게 미끄러지도록 */
+  transition: top var(--t-base) var(--ease);
+  animation: peek-in var(--t-base) var(--ease) both;
+}
+.peek__frame {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-2);
+  border-radius: clamp(10px, 1.1vw, 18px);
+  box-shadow:
+    0 24px 48px -20px rgba(13, 13, 13, 0.55),
+    0 6px 16px -8px rgba(13, 13, 13, 0.3);
+}
+.peek__img { display: block; width: 100%; height: auto; }
+
+@keyframes peek-in {
+  from { opacity: 0; transform: translate3d(-16px, -50%, 0) scale(0.96); }
+  to   { opacity: 1; transform: translate3d(0, -50%, 0) scale(1); }
+}
+
 .row {
   display: grid;
   grid-template-columns: 1fr auto;
