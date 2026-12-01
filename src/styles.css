@@ -483,6 +483,187 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 @media (max-width: 720px) { .wg { grid-template-columns: minmax(0, 1fr); } }
 
 /* ============================================================
+   影片：沿圆弧路径的循环轮播
+   영화: 원호 경로를 따르는 무한 캐러셀
+   ============================================================ */
+
+/* 轨道铺满整个屏幕宽度，海报可以从两侧滑出画面
+   트랙은 화면 전체 폭을 차지해 포스터가 양옆으로 빠져나감 */
+.arc {
+  margin-inline: calc(var(--gutter) * -1);
+  padding-block: clamp(8px, 1.4vw, 20px) clamp(36px, 5.5vw, 78px);
+}
+
+.arc__track {
+  position: relative;
+  overflow: hidden;
+  /* 两端淡出：沿弧线沉到画面外的海报会渐隐，而不是被切出一条横边
+     양끝 페이드: 호를 따라 화면 밖으로 내려가는 포스터가 직선으로 잘리지 않고 사라짐 */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--arc-fade, 0px),
+    #000 calc(100% - var(--arc-fade, 0px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--arc-fade, 0px),
+    #000 calc(100% - var(--arc-fade, 0px)),
+    transparent 100%
+  );
+  /* 竖向滚动留给页面，横向由轮播接管
+     세로 스크롤은 페이지에, 가로는 캐러셀이 처리 */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.arc__track.is-dragging { cursor: grabbing; }
+.arc__track:focus-visible { outline: 2px solid var(--key); outline-offset: -2px; }
+
+/* 位置与角度由脚本每帧写进 transform，这里只管尺寸
+   위치와 각도는 스크립트가 매 프레임 transform 에 기록, 여기서는 크기만 */
+.arc__item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 悬停时从页面上剥离一层，和其它卡片一致
+   호버 시 페이지에서 한 겹 떠오름, 다른 카드와 동일 */
+.arc__card {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper-2);
+  border: 1px solid var(--ink-15);
+  box-shadow: 0 10px 22px -16px rgba(13, 13, 13, 0.5);
+  transition: transform var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease);
+}
+.arc__item:hover .arc__card,
+.arc__item:focus-visible .arc__card {
+  transform: translateY(-10px) rotateX(4deg) scale(1.04);
+  box-shadow:
+    0 26px 44px -18px rgba(13, 13, 13, 0.42),
+    0 6px 14px -6px rgba(13, 13, 13, 0.22);
+}
+
+.arc__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 外框比例就是图片自己的比例，所以这里不会裁切
+     틀의 비율이 곧 이미지 비율이라 잘리지 않음 */
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.arc__ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  text-align: center;
+  background:
+    repeating-linear-gradient(45deg, var(--paper-2) 0 10px, #eae7e1 10px 20px);
+}
+.arc__phnum {
+  font-family: var(--display);
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1;
+  color: var(--yellow);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+.arc__phtext {
+  font-family: var(--label);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+
+.arc__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 3.6vw, 54px);
+  height: clamp(38px, 3.6vw, 54px);
+  border-radius: 50%;
+  background: rgba(0, 87, 212, 0.92);
+  color: #fff;
+  font-size: 15px;
+  padding-left: 3px;
+  pointer-events: none;
+}
+
+/* 弧顶那张的标题，随滚动更新 / 호의 정점에 있는 작품 제목, 스크롤에 따라 갱신 */
+.arc__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 1vw, 14px);
+  padding: 14px var(--gutter) 0;
+  border-top: var(--rule);
+}
+.arc__caption {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vw, 18px);
+  flex-wrap: wrap;
+  margin: 0;
+}
+.arc__capnum {
+  font-family: var(--display);
+  font-size: clamp(20px, 2.2vw, 32px);
+  line-height: 1;
+  color: var(--yellow);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+}
+.arc__captitle {
+  font-family: var(--label);
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.arc__capsub { font-size: 14px; color: var(--ink-60); }
+.arc__hint {
+  margin: 0;
+  font-family: var(--label);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-40);
+}
+
+@media (max-width: 720px) {
+  .arc__hint { display: none; }
+  .arc__capsub { width: 100%; }
+}
+
+/* ============================================================
    详情 detail (图片 + 说明 左右两栏)
    ============================================================ */
 .detail {

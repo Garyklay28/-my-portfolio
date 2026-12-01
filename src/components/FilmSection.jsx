@@ -1,4 +1,4 @@
-import WorkGrid from './Gallery.jsx'
+import ArcCarousel from './ArcCarousel.jsx'
 
 export default function FilmSection({ films, onOpen }) {
   return (
@@ -10,7 +10,7 @@ export default function FilmSection({ films, onOpen }) {
         </div>
         <p className="sechead__count">{String(films.length).padStart(2, '0')} Works — Selected</p>
       </header>
-      <WorkGrid works={films} onOpen={onOpen} />
+      <ArcCarousel films={films} onOpen={onOpen} />
     </section>
   )
 }
