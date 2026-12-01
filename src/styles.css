@@ -841,7 +841,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   display: grid;
   grid-template-columns: 1fr 1.1fr;
   gap: clamp(26px, 4vw, 70px);
-  align-items: center;
+  /* 顶部对齐：居中会把右边文字推到照片中间，姓名上方空出一大块
+     상단 정렬: 가운데 정렬이면 오른쪽 텍스트가 사진 중앙으로 밀려 이름 위에 큰 여백이 생김 */
+  align-items: start;
   padding-bottom: clamp(36px, 5vw, 70px);
   border-bottom: 2px solid var(--ink);
 }
@@ -951,21 +953,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    워크플로 & 스킬
    ============================================================ */
 
-/* 横跨 .cols 的两栏，图标才排得开 / .cols 의 두 단을 가로질러 아이콘을 펼침 */
-.block--wide {
-  grid-column: 1 / -1;
-  margin-top: clamp(30px, 4vw, 52px);
-}
-
 .tools {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  /* 九项正好 3×3，最后一行不会只剩孤零零一个
-     9개 항목이 정확히 3×3 이 되어 마지막 줄에 하나만 남지 않음 */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(18px, 2.4vw, 38px);
+  /* 放在左栏里，单列排开，正好填上「获奖」下面那段空白
+     왼쪽 단 안에 1열로 배치해 '수상' 아래의 빈 공간을 채움 */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .tool {
@@ -995,12 +990,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .tool__text { min-width: 0; }
 
-@media (max-width: 900px) {
-  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 560px) {
-  .tools { grid-template-columns: minmax(0, 1fr); }
-}
+
 
 /* ============================================================
    CONTACT / FOOTER
