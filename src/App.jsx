@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PROFILE, TABS, FILMS } from './data/works.js'
 import { loadContent } from './lib/content.js'
 import { useSwipeTabs } from './lib/useSwipeTabs.js'
@@ -106,12 +106,15 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [applyClose])
 
-  // 详情关掉之后，滚回点开时的位置 / 상세를 닫은 뒤 열 때의 스크롤 위치로 이동
-  useEffect(() => {
+  // 详情关掉之后，滚回点开时的位置。
+  // 用 useLayoutEffect 在这一帧画出来之前就滚到位，否则会先闪一下旧位置再跳过去。
+  // 상세를 닫은 뒤 열 때의 스크롤 위치로 복귀.
+  // 그려지기 전에 이동해야 하므로 useLayoutEffect 사용 (useEffect 면 한 프레임 튄다).
+  useLayoutEffect(() => {
     if (detail || pendingScrollRef.current == null) return
     const y = pendingScrollRef.current
     pendingScrollRef.current = null
-    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
+    window.scrollTo({ top: y, behavior: 'instant' })
   }, [detail, tab])
 
   // ---------- 手机左右滑动切换 / 모바일 스와이프 전환 ----------
@@ -238,9 +241,12 @@ export default function App() {
 
         {/* ---------- TAB PANELS（手机可左右滑动切换 / 모바일 스와이프 가능）---------- */}
         <div ref={panelRef} className="swipe-panel">
-          {tab === 'profile' && <Profile profile={profile} films={content.films} onOpenFilm={openFilmFromCredit} />}
-          {tab === 'film' && <FilmSection films={content.films} onOpen={(i) => openDetail(content.films, i)} />}
-          {tab === 'assignments' && <AssignmentSection assignments={content.assignments} />}
+          {/* key 换了就重播一次滑入动画 / key 가 바뀌면 슬라이드 인 애니메이션을 다시 재생 */}
+          <div className="tabfade" key={tab}>
+            {tab === 'profile' && <Profile profile={profile} films={content.films} onOpenFilm={openFilmFromCredit} />}
+            {tab === 'film' && <FilmSection films={content.films} onOpen={(i) => openDetail(content.films, i)} />}
+            {tab === 'assignments' && <AssignmentSection assignments={content.assignments} />}
+          </div>
         </div>
       </main>
 

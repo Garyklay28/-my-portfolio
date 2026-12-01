@@ -22,6 +22,13 @@
   --gutter: clamp(20px, 5vw, 72px);
   --rule: 1px solid var(--ink-15);
   --nav-h: 68px;
+
+  /* 统一的缓动：开头快、收尾慢，带一点阻尼感
+     공통 이징: 처음엔 빠르고 끝은 천천히, 댐핑 느낌 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.22s;
+  --t-base: 0.38s;
+  --t-slow: 0.52s;
 }
 
 * { box-sizing: border-box; }
@@ -133,7 +140,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-decoration: none;
   padding-bottom: 2px;
   border-bottom: 2px solid transparent;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
   white-space: nowrap;
 }
 .nav__link:hover { color: var(--key); border-bottom-color: var(--key); }
@@ -157,7 +164,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   border-bottom: 4px solid transparent;
   color: var(--ink-40);
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
   white-space: nowrap;
 }
 .tab:hover { color: var(--ink); background: var(--paper-2); }
@@ -276,7 +283,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   object-position: center;
   /* 图片保持原本的颜色 / 이미지는 원래 색 그대로 */
   transform: scale(1);
-  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 0.55s var(--ease);
 }
 .card:hover .card__img,
 .card:focus-visible .card__img { transform: scale(1.04); }
@@ -285,8 +292,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    호버 시 카드가 살짝 떠올라 페이지에서 한 겹 분리된 느낌 */
 .card__frame {
   transition:
-    transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1),
-    box-shadow 0.4s cubic-bezier(0.2, 0.7, 0.3, 1),
+    transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
     border-color 0.4s ease;
   will-change: transform;
 }
@@ -322,7 +329,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   padding: 7px 14px 5px;
   transform: translateY(101%);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 0.35s var(--ease);
 }
 .card:hover .card__view,
 .card:focus-visible .card__view { transform: translateY(0); }
@@ -456,6 +463,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-align: right;
 }
 
+/* 标签页切换时内容轻轻滑入 / 탭 전환 시 콘텐츠가 부드럽게 들어옴 */
+.tabfade { animation: rise var(--t-base) var(--ease) both; }
+
 /* ============================================================
    作品网格 work grid（卡片等大，行列对齐）
    작품 그리드 (카드 크기 동일, 행·열 정렬)
@@ -479,11 +489,34 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(255, 255, 255, 0.97);
+  /* 完全不透明：打开过程中不会透出底下的列表
+     완전 불투명: 열리는 동안 아래 목록이 비치지 않음 */
+  background: var(--paper);
   overflow-y: auto;
-  animation: fadein 0.25s ease;
+  overscroll-behavior: contain;
+  animation: sheet-in var(--t-slow) var(--ease) both;
 }
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.detail.is-closing { animation: sheet-out 0.32s var(--ease) both; }
+
+/* 整页从下往上滑进来，不用淡入，所以不存在半透明的那一帧
+   전체가 아래에서 위로 슬라이드, 페이드가 없어 반투명 프레임이 생기지 않음 */
+@keyframes sheet-in {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes sheet-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+/* 内容比整页稍慢一点点跟上来，滑动更有层次
+   콘텐츠가 살짝 뒤따라 올라와 움직임에 층이 생김 */
+.detail__grid > * { animation: rise var(--t-slow) var(--ease) both; animation-delay: 0.06s; }
+.detail.is-closing .detail__grid > * { animation: none; }
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
 
 .detail__bar {
   position: sticky;
@@ -504,7 +537,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   border: 2px solid var(--ink);
   padding: 6px 16px 4px;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .detail__close:hover { background: var(--key); border-color: var(--key); color: #fff; }
 .detail__nav { display: flex; gap: 10px; }
@@ -515,7 +548,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   border: 1px solid var(--ink-15);
   padding: 6px 14px 4px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .detail__nav button:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .detail__nav button:disabled { opacity: 0.3; cursor: default; }
@@ -589,7 +622,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-bottom: 2px solid var(--ink);
 }
 .profile__photo { border: 1px solid var(--ink-15); background: var(--paper-2); }
-.profile__photo img { width: 100%; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.profile__photo img { width: 100%; transition: transform 0.6s var(--ease); }
 .profile__photo { overflow: hidden; }
 .profile__photo:hover img { transform: scale(1.03); }
 /* 姓名下方：中文简介 + 英文阐述 */
@@ -627,7 +660,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   object-fit: contain;
   background: none;
   border: none;
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition: transform 0.35s var(--ease);
 }
 .laurels__img:hover { transform: scale(1.06); }
 
@@ -662,7 +695,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   padding: 0;
   text-align: left;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--t-fast) var(--ease);
 }
 .row__link:hover .row__main,
 .row__link:focus-visible .row__main { color: var(--key); }
@@ -671,7 +704,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--key);
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
 .row__link:hover .row__go,
 .row__link:focus-visible .row__go { opacity: 1; transform: translateX(0); }
@@ -706,7 +739,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   margin-bottom: 4px;
 }
 .contact__item dd { margin: 0; font-size: 15px; word-break: break-all; }
-.contact__item a { text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.4); transition: color 0.2s, border-color 0.2s; }
+.contact__item a { text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.4); transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
 .contact__item a:hover { color: var(--yellow); border-color: var(--yellow); }
 .contact__foot {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
@@ -767,7 +800,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 2px solid var(--ink);
   padding: 5px 13px 3px;
   white-space: nowrap;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .nav__signin:hover,
 .nav__signout:hover { background: var(--key); border-color: var(--key); color: #fff; }
@@ -825,7 +858,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--ink-40);
   border-bottom: 4px solid transparent;
   margin-bottom: -2px;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .auth__switch button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--key); }
 
@@ -902,7 +935,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 2px solid var(--key);
   padding: 5px 13px 3px;
   white-space: nowrap;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .nav__manage:hover { background: var(--ink); border-color: var(--ink); }
 
@@ -965,7 +998,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--ink-40);
   border-bottom: 4px solid transparent;
   margin-bottom: -2px;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .admin__tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--key); }
 
@@ -1070,7 +1103,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   letter-spacing: 0.1em;
   border: 1px solid var(--ink-15);
   padding: 5px 10px 3px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .admin__actions button:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .admin__del:hover { background: var(--blood) !important; border-color: var(--blood) !important; }
@@ -1129,7 +1162,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   height: 32px;
   border: 1px solid var(--ink-15);
   font-size: 13px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .pe__rowacts button:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .pe__rowacts button:disabled { opacity: 0.3; cursor: default; }
@@ -1141,7 +1174,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   letter-spacing: 0.12em;
   border: 2px solid var(--ink);
   padding: 7px 15px 5px;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .pe__add:hover { background: var(--key); border-color: var(--key); color: #fff; }
 
@@ -1176,7 +1209,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border-radius: 999px;
   color: var(--ink-60);
   background: var(--paper);
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .admin__subtabs button:hover { border-color: var(--ink); color: var(--ink); }
 .admin__subtabs button[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -1218,7 +1251,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   border: 1px dashed transparent;
   cursor: grab;
   touch-action: none; /* 触屏上从把手拖动时不滚动页面 / 터치에서 손잡이 드래그 시 스크롤 방지 */
-  transition: color 0.2s, border-color 0.2s;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .admin__handle:hover { color: var(--ink); border-color: var(--ink-15); }
 .admin__handle:active { cursor: grabbing; }
@@ -1264,7 +1297,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   letter-spacing: 0.1em;
   padding: 7px 12px 5px;
   border: 2px solid var(--ink);
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .vp__actions button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 .vp__actions .vp__primary { background: var(--key); border-color: var(--key); color: #fff; }
