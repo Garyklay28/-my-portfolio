@@ -53,6 +53,18 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
           </div>
 
           <div className="block">
+            <h4 className="block__head">Work Experience / 工作经历</h4>
+            {PROFILE.work.map((w) => (
+              <div className="row" key={w.org}>
+                <div>
+                  <div className="row__main">{w.org}</div>
+                  <div className="row__sub">{w.role}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="block">
             <h4 className="block__head">Awards / 获奖</h4>
             {PROFILE.awards.map((a, i) => (
               <div className="row" key={`${a.festival}-${a.prize}-${i}`}>
@@ -106,17 +118,6 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
             ))}
           </div>
 
-          <div className="block">
-            <h4 className="block__head">Work Experience / 工作经历</h4>
-            {PROFILE.work.map((w) => (
-              <div className="row" key={w.org}>
-                <div>
-                  <div className="row__main">{w.org}</div>
-                  <div className="row__sub">{w.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
       </div>
