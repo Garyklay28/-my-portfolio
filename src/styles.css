@@ -549,15 +549,31 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   overflow: hidden;
   background: var(--paper-2);
   border: 1px solid var(--ink-15);
-  box-shadow: 0 10px 22px -16px rgba(13, 13, 13, 0.5);
-  transition: transform var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease);
+  /* 互相叠着时，影子负责把每一张的边界分开
+     서로 겹칠 때 그림자가 각 장의 경계를 구분해 줌 */
+  box-shadow: 0 14px 28px -20px rgba(13, 13, 13, 0.6);
+  /* 比站内其它过渡更慢、更平，这样"抽出来"是柔和的而不是弹出来的
+     사이트의 다른 전환보다 느리고 완만하게 — 튀어나오지 않고 부드럽게 뽑혀 나오도록 */
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.85, 0.3, 1),
+    box-shadow 0.55s cubic-bezier(0.22, 0.85, 0.3, 1);
 }
+
+/* 鼠标划过：沿着这张海报自己的朝上方向抽出来一截，
+   因为卡片在已经旋转过的外框里面，translateY 走的正是垂直于卡面的方向。
+   마우스 오버: 해당 포스터 자신의 위쪽 방향으로 조금 뽑혀 나옴.
+   카드가 이미 회전된 틀 안에 있어 translateY 가 곧 카드면에 수직인 방향이다. */
 .arc__item:hover .arc__card,
 .arc__item:focus-visible .arc__card {
-  transform: translateY(-10px) rotateX(4deg) scale(1.04);
+  transform:
+    perspective(1100px)
+    translateY(calc(var(--arc-lift, 26px) * -1))
+    rotate(var(--untilt, 0deg))
+    rotateX(3deg)
+    scale(1.05);
   box-shadow:
-    0 26px 44px -18px rgba(13, 13, 13, 0.42),
-    0 6px 14px -6px rgba(13, 13, 13, 0.22);
+    0 34px 54px -22px rgba(13, 13, 13, 0.45),
+    0 10px 20px -10px rgba(13, 13, 13, 0.24);
 }
 
 .arc__img {
@@ -599,24 +615,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   color: var(--ink-60);
 }
 
-.arc__play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: clamp(38px, 3.6vw, 54px);
-  height: clamp(38px, 3.6vw, 54px);
-  border-radius: 50%;
-  background: rgba(0, 87, 212, 0.92);
-  color: #fff;
-  font-size: 15px;
-  padding-left: 3px;
-  pointer-events: none;
-}
-
-/* 弧顶那张的标题，随滚动更新 / 호의 정점에 있는 작품 제목, 스크롤에 따라 갱신 */
+/* 鼠标划到哪张就显示哪张的片名 / 마우스가 올라간 작품의 제목을 표시 */
 .arc__foot {
   display: flex;
   align-items: baseline;
@@ -659,6 +658,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 @media (max-width: 720px) {
+  .arc { --arc-lift: 16px; }
   .arc__hint { display: none; }
   .arc__capsub { width: 100%; }
 }

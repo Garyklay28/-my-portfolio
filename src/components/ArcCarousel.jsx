@@ -14,7 +14,7 @@ import { youtubeThumb } from '../lib/youtube.js'
  * - 위치는 requestAnimationFrame 으로 DOM 에 직접 기록해 React 재렌더링을 일으키지 않음
  */
 
-const GAP = 26            // 海报间距 / 포스터 간격 (px)
+const OVERLAP = 0.10      // 后一张被前一张压住的比例 / 뒷장이 앞장에 가려지는 비율
 const DRIFT = 0.024       // 自动漂移速度 / 자동 흐름 속도 (px per ms)
 const DECAY = 0.0035      // 惯性衰减 / 관성 감쇠
 const CLICK_SLOP = 6      // 超过这个位移就算拖动，不算点击 / 이 이상 움직이면 클릭이 아닌 드래그
@@ -38,7 +38,10 @@ export default function ArcCarousel({ films, onOpen }) {
   // 图片真实比例：加载完成后才知道，先用数据里填的 ratio 顶上
   // 이미지 실제 비율: 로드 후에야 알 수 있으므로 우선 데이터의 ratio 사용
   const [ratioMap, setRatioMap] = useState({})
-  const [active, setActive] = useState(0)
+  // 标题显示鼠标划过的那一张；没划过时停在最后一次划过的，不随滚动自己换
+  // 제목은 마우스가 지나간 작품을 표시, 벗어나도 마지막 것을 유지하며 스크롤로 바뀌지 않음
+  const [captionIndex, setCaptionIndex] = useState(0)
+  const [hoverNode, setHoverNode] = useState(null)
   const [dragging, setDragging] = useState(false)
 
   // ---------- 尺寸与圆弧 / 크기와 원호 ----------
@@ -62,16 +65,24 @@ export default function ArcCarousel({ films, onOpen }) {
     // 면적은 같고 비율은 각자 유지
     const area = geom.base * geom.base * (2 / 3)
     const items = []
-    let cursor = 0
     for (let index = 0; index < films.length; index += 1) {
       const film = films[index]
       const ratio = ratioMap[film.id] ?? parseRatio(film.ratio) ?? 2 / 3
       const h = Math.round(Math.min(Math.max(Math.sqrt(area / ratio), geom.base * 0.55), geom.base * 1.25))
-      const w = Math.round(h * ratio)
-      items.push({ film, index, w, h, center: cursor + w / 2 })
-      cursor += w + GAP
+      items.push({ film, index, w: Math.round(h * ratio), h, center: 0 })
     }
-    const total = cursor
+    // 相邻两张的中心距 = 两者平均宽度 ×(1-重叠)，
+    // 这样宽窄差很大的两张挨在一起时，重叠比例仍然一致。
+    // 인접한 두 장의 중심 간격 = 두 폭의 평균 ×(1-겹침).
+    // 폭 차이가 큰 장끼리 붙어도 겹치는 비율이 일정하게 유지된다.
+    const stepBetween = (a, b) => ((a.w + b.w) / 2) * (1 - OVERLAP)
+    let cursor = 0
+    for (let i = 0; i < items.length; i += 1) {
+      if (i > 0) cursor += stepBetween(items[i - 1], items[i])
+      items[i].center = cursor
+    }
+    // 收尾那一步让最后一张接回第一张 / 마지막 장이 첫 장으로 이어지도록 마무리 간격
+    const total = cursor + stepBetween(items[items.length - 1], items[0])
     const maxW = Math.max(...items.map((i) => i.w))
     // 复制几轮才够铺满可视范围（首尾相接）/ 화면을 채우려면 몇 바퀴가 필요한지
     const copies = Math.max(2, Math.ceil((boxW + maxW * 4) / total) + 1)
@@ -90,9 +101,10 @@ export default function ArcCarousel({ films, onOpen }) {
   const pausedRef = useRef(false)
   const layoutRef = useRef(layout)
   const geomRef = useRef(geom)
-  const activeRef = useRef(0)
+  const hoverNodeRef = useRef(null)
   useEffect(() => { layoutRef.current = layout }, [layout])
   useEffect(() => { geomRef.current = geom }, [geom])
+  useEffect(() => { hoverNodeRef.current = hoverNode }, [hoverNode])
 
   const reduced =
     typeof window !== 'undefined' &&
@@ -150,8 +162,7 @@ export default function ArcCarousel({ films, onOpen }) {
       const { cycle } = L
       const half = cycle / 2
       const limit = G.cx + L.maxW
-      let bestIdx = 0
-      let bestDist = Infinity
+      const hv = hoverNodeRef.current
 
       for (let i = 0; i < L.nodes.length; i += 1) {
         const node = L.nodes[i]
@@ -174,23 +185,22 @@ export default function ArcCarousel({ films, onOpen }) {
           `translate3d(${(x - node.w / 2).toFixed(2)}px, ${(y - node.h / 2).toFixed(2)}px, 0) ` +
           `rotate(${(theta * 180 / Math.PI).toFixed(3)}deg)`
 
-        const dist = Math.abs(s)
-        // 两端的海报会互相叠住，越靠近弧顶压在越上面，
-        // 这样循环到头时叠放顺序不会突然翻过来。
-        // 양끝에서는 포스터가 서로 겹치므로, 정점에 가까울수록 위에 오도록 한다.
-        // 그래야 루프가 한 바퀴 돌 때 쌓임 순서가 갑자기 뒤집히지 않는다.
-        el.style.zIndex = String(2000 - Math.round(dist))
-
-        if (dist < bestDist) {
-          bestDist = dist
-          bestIdx = node.index
+        // 沿路径从左到右递减：左边那张压住右边那张，像一副摊开的牌。
+        // 接缝落在远离画面的地方，所以循环一圈也看不到顺序翻转。
+        // 鼠标划到的那张提到最上面，才像是从牌堆里被抽出来。
+        // 경로를 따라 왼쪽이 오른쪽을 덮도록 z 를 감소시킨다(펼친 카드 묶음처럼).
+        // 이음매는 화면에서 멀리 있어 한 바퀴 돌아도 순서가 뒤집혀 보이지 않는다.
+        // 마우스가 올라간 장은 맨 위로 올려야 묶음에서 뽑혀 나온 것처럼 보인다.
+        if (i === hv) {
+          el.style.zIndex = '9000'
+          // 抽出来时顺手摆正一点点：回转当前倾角的 35%，左右两边方向都对
+          // 뽑아낼 때 살짝 세워 줌: 현재 기울기의 35% 만큼 되돌려 좌우 어느 쪽이든 방향이 맞음
+          el.style.setProperty('--untilt', `${(-theta * 0.35 * 180 / Math.PI).toFixed(2)}deg`)
+        } else {
+          el.style.zIndex = String(4000 - Math.round(s / 4))
         }
       }
 
-      if (bestIdx !== activeRef.current) {
-        activeRef.current = bestIdx
-        setActive(bestIdx)
-      }
       raf = requestAnimationFrame(frame)
     }
 
@@ -297,7 +307,7 @@ export default function ArcCarousel({ films, onOpen }) {
 
   if (!films.length) return null
 
-  const activeFilm = films[active] ?? films[0]
+  const captionFilm = films[captionIndex] ?? films[0]
 
   return (
     <div className="arc" ref={boxRef} data-no-swipe role="region" aria-label="影片作品 / 영화 작품">
@@ -312,7 +322,11 @@ export default function ArcCarousel({ films, onOpen }) {
         }}
         onPointerDown={onPointerDown}
         onMouseEnter={() => { hoverRef.current = true; pausedRef.current = true }}
-        onMouseLeave={() => { hoverRef.current = false; if (!dragRef.current) pausedRef.current = false }}
+        onMouseLeave={() => {
+          hoverRef.current = false
+          setHoverNode(null)
+          if (!dragRef.current) pausedRef.current = false
+        }}
         onKeyDown={onKeyDown}
         aria-label="影片海报轨道 / 영화 포스터 트랙"
         tabIndex={0}
@@ -326,7 +340,9 @@ export default function ArcCarousel({ films, onOpen }) {
             onRatio={(r) =>
               setRatioMap((m) => (Math.abs((m[node.film.id] ?? 0) - r) < 0.001 ? m : { ...m, [node.film.id]: r }))
             }
-            onFocus={() => centerNode(i)}
+            onFocus={() => { centerNode(i); setHoverNode(i); setCaptionIndex(node.index) }}
+            onHoverIn={() => { setHoverNode(i); setCaptionIndex(node.index) }}
+            onHoverOut={() => setHoverNode(null)}
             onActivate={() => {
               if (moveGuard.current > CLICK_SLOP) return
               onOpen(node.index)
@@ -337,9 +353,9 @@ export default function ArcCarousel({ films, onOpen }) {
 
       <div className="arc__foot">
         <p className="arc__caption">
-          <span className="arc__capnum">{String(active + 1).padStart(2, '0')}</span>
-          <span className="arc__captitle">{activeFilm.title}</span>
-          <span className="arc__capsub">{activeFilm.titleCn} · {activeFilm.meta}</span>
+          <span className="arc__capnum">{String(captionIndex + 1).padStart(2, '0')}</span>
+          <span className="arc__captitle">{captionFilm.title}</span>
+          <span className="arc__capsub">{captionFilm.titleCn} · {captionFilm.meta}</span>
         </p>
         <p className="arc__hint" aria-hidden="true">Drag · Scroll ↔</p>
       </div>
@@ -349,7 +365,7 @@ export default function ArcCarousel({ films, onOpen }) {
 
 /** 单张海报。比例以图片真实尺寸为准，加载失败时显示占位块。
  *  낱장 포스터. 비율은 이미지 실제 크기를 따르고, 실패 시 플레이스홀더 표시. */
-function ArcPoster({ ref, node, primary, onRatio, onActivate, onFocus }) {
+function ArcPoster({ ref, node, primary, onRatio, onActivate, onFocus, onHoverIn, onHoverOut }) {
   const [failed, setFailed] = useState(false)
   const { film, w, h, index } = node
   const src = film.image || youtubeThumb(film.video)
@@ -362,7 +378,10 @@ function ArcPoster({ ref, node, primary, onRatio, onActivate, onFocus }) {
       className="arc__item"
       style={{ width: `${w}px`, height: `${h}px` }}
       onClick={onActivate}
+      onMouseEnter={onHoverIn}
+      onMouseLeave={onHoverOut}
       onFocus={primary ? onFocus : undefined}
+      onBlur={onHoverOut}
       tabIndex={primary ? 0 : -1}
       aria-hidden={primary ? undefined : 'true'}
       aria-label={`${num} ${film.title} — ${film.titleCn}`}
@@ -388,7 +407,6 @@ function ArcPoster({ ref, node, primary, onRatio, onActivate, onFocus }) {
             <span className="arc__phtext">{film.title}</span>
           </span>
         )}
-        {film.video && <span className="arc__play" aria-hidden="true">▶</span>}
       </span>
     </button>
   )
