@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "export:content": "node scripts/export-content.mjs",
+    "build:cn": "node scripts/export-content.mjs && vite build --mode china",
+    "deploy:cn": "bash scripts/deploy-cn.sh"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

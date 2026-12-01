@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import SmartImage from './SmartImage.jsx'
-import { youtubeEmbed } from '../lib/youtube.js'
+import { youtubeEmbed, playableVideo } from '../lib/youtube.js'
 
 /** 作品详情：左图 + 右说明 两栏（手机端上下堆叠） */
 /** 关闭时先播完滑出动画再真正卸载 / 닫을 때 슬라이드 아웃을 먼저 재생한 뒤 실제로 언마운트 */
@@ -31,6 +31,9 @@ export default function WorkDetail({ works, index, onClose, onStep }) {
   const num = String(index + 1).padStart(2, '0')
   // 视频字段可以是上传的文件，也可以是 YouTube 链接 / 영상 필드는 업로드 파일 또는 YouTube 링크
   const embed = youtubeEmbed(work?.video)
+  // 国内版里 YouTube 链接播不了，这里会是 null，详情页就只显示海报
+  // 국내판에서 YouTube 링크는 재생 불가이므로 null 이 되어 상세에는 포스터만 표시된다
+  const videoSrc = playableVideo(work?.video)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -73,16 +76,16 @@ export default function WorkDetail({ works, index, onClose, onStep }) {
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
-            ) : work.video ? (
+            ) : videoSrc ? (
               <video
                 className="detail__video"
                 controls
                 preload="metadata"
                 poster={work.image}
                 playsInline
-                key={work.video}
+                key={videoSrc}
               >
-                <source src={work.video} type="video/mp4" />
+                <source src={videoSrc} type="video/mp4" />
                 你的浏览器无法播放这段预告片。
               </video>
             ) : (

@@ -6,9 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yuhua Guo — Behind The Image</title>
     <meta name="description" content="Yuhua Guo / Filmmaker — Behind The Image. Director, editor and sound supervisor. Selected films, stills and print work." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bebas+Neue&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+    <!-- 字体自托管，不再请求 fonts.googleapis.com（大陆访问不到）。
+         最常用的两个文件先预加载，首屏不会先闪一下系统字体。
+         폰트를 셀프 호스팅하여 fonts.googleapis.com 을 요청하지 않는다(본토에서 접근 불가).
+         가장 많이 쓰는 두 파일을 미리 로드해 첫 화면에서 시스템 폰트가 번쩍이지 않도록 한다. -->
+    <link rel="preload" href="/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
