@@ -13,6 +13,9 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
   // 鼠标划过影片经历时，左侧浮出那部片的海报
   // 필모에 마우스를 올리면 왼쪽에 해당 작품의 포스터가 떠오름
   const colsRef = useRef(null)
+  // 海报贴着影片经历那一栏的左侧，所以用右栏本身当定位基准
+  // 포스터를 필모 단의 왼쪽에 붙이므로 오른쪽 단 자체를 기준으로 삼음
+  const anchorRef = useRef(null)
   const peekRef = useRef(null)
   const peekYRef = useRef(null)
   const [peek, setPeek] = useState(null)
@@ -24,13 +27,13 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
     window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true
 
   const showPeek = useCallback((title, e) => {
-    if (!canHover || !colsRef.current) return
+    if (!canHover || !anchorRef.current) return
     const film = films[findFilmIndex(films, title)]
     const src = film?.image || youtubeThumb(film?.video)
     if (!src) return
     const row = e.currentTarget.getBoundingClientRect()
-    const cols = colsRef.current.getBoundingClientRect()
-    peekYRef.current = row.top + row.height / 2 - cols.top
+    const anchor = anchorRef.current.getBoundingClientRect()
+    peekYRef.current = row.top + row.height / 2 - anchor.top
     setPeek({ src })
   }, [canHover, films])
 
@@ -40,10 +43,10 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
    *  포스터를 컨테이너 범위 안으로 넣어 위아래로 벗어나지 않게 함 */
   const placePeek = useCallback(() => {
     const el = peekRef.current
-    const cols = colsRef.current
-    if (!el || !cols || peekYRef.current == null) return
+    const anchor = anchorRef.current
+    if (!el || !anchor || peekYRef.current == null) return
     const half = el.offsetHeight / 2
-    const max = cols.offsetHeight - half
+    const max = anchor.offsetHeight - half
     el.style.top = `${Math.min(Math.max(peekYRef.current, half), Math.max(half, max))}px`
   }, [])
 
@@ -123,7 +126,15 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
           </div>
         </div>
 
-        <div>
+        <div className="cols__side" ref={anchorRef}>
+          {peek && (
+            <figure className="peek" ref={peekRef} aria-hidden="true">
+              <span className="peek__frame">
+                <img className="peek__img" src={peek.src} alt="" decoding="async" onLoad={placePeek} />
+              </span>
+            </figure>
+          )}
+
           <div className="block">
             <h4 className="block__head">Film Credits / 影片经历</h4>
             {PROFILE.credits.map((c) => (
@@ -173,13 +184,6 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
 
         </div>
 
-        {peek && (
-          <figure className="peek" ref={peekRef} aria-hidden="true">
-            <span className="peek__frame">
-              <img className="peek__img" src={peek.src} alt="" decoding="async" onLoad={placePeek} />
-            </span>
-          </figure>
-        )}
       </div>
     </section>
   )
