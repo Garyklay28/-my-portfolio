@@ -15,7 +15,7 @@ import { youtubeThumb } from '../lib/youtube.js'
  */
 
 const OVERLAP = 0.10      // 后一张被前一张压住的比例 / 뒷장이 앞장에 가려지는 비율
-const DRIFT = 0.024       // 自动漂移速度 / 자동 흐름 속도 (px per ms)
+const DRIFT = 0.0312      // 自动漂移速度 / 자동 흐름 속도 (px per ms)
 const DECAY = 0.0035      // 惯性衰减 / 관성 감쇠
 const CLICK_SLOP = 6      // 超过这个位移就算拖动，不算点击 / 이 이상 움직이면 클릭이 아닌 드래그
 
@@ -105,10 +105,18 @@ export default function ArcCarousel({ films, onOpen }) {
   useEffect(() => { layoutRef.current = layout }, [layout])
   useEffect(() => { geomRef.current = geom }, [geom])
   useEffect(() => { hoverNodeRef.current = hoverNode }, [hoverNode])
+  const captionRef = useRef(0)
+  useEffect(() => { captionRef.current = captionIndex }, [captionIndex])
 
   const reduced =
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+
+  // 触屏没有「鼠标划过」这回事，所以手机上标题改成跟随转到弧顶的那一张
+  // 터치 기기에는 호버가 없으므로, 모바일에서는 제목이 정점에 온 작품을 따라간다
+  const canHover =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true
 
   // 容器宽度 / 컨테이너 폭
   useEffect(() => {
@@ -163,6 +171,8 @@ export default function ArcCarousel({ films, onOpen }) {
       const half = cycle / 2
       const limit = G.cx + L.maxW
       const hv = hoverNodeRef.current
+      let apexIdx = -1
+      let apexDist = Infinity
 
       for (let i = 0; i < L.nodes.length; i += 1) {
         const node = L.nodes[i]
@@ -199,6 +209,19 @@ export default function ArcCarousel({ films, onOpen }) {
         } else {
           el.style.zIndex = String(4000 - Math.round(s / 4))
         }
+
+        const dist = Math.abs(s)
+        if (dist < apexDist) {
+          apexDist = dist
+          apexIdx = node.index
+        }
+      }
+
+      // 手机端：转到弧顶的那一张就是标题要显示的那一张
+      // 모바일: 정점에 온 작품이 곧 제목에 표시할 작품
+      if (!canHover && apexIdx >= 0 && apexIdx !== captionRef.current) {
+        captionRef.current = apexIdx
+        setCaptionIndex(apexIdx)
       }
 
       raf = requestAnimationFrame(frame)
@@ -206,7 +229,7 @@ export default function ArcCarousel({ films, onOpen }) {
 
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [layout, geom, reduced])
+  }, [layout, geom, reduced, canHover])
 
   // ---------- 拖动 / 드래그 ----------
   const dragRef = useRef(null)
