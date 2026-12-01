@@ -771,7 +771,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border: 1px solid var(--ink-15);
-  padding: 6px 14px 4px;
+  padding: 6px calc(14px - 0.16em) 4px 14px;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .detail__nav button:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -943,7 +943,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   color: var(--key);
   border: 1px solid currentColor;
-  padding: 2px 8px 0;
+/* 字距会在最后一个字母后面也留一格空，于是框内文字整体偏左。
+   把右内边距减掉这一格，文字才真正居中。
+   자간은 마지막 글자 뒤에도 한 칸을 남겨 박스 안 텍스트가 왼쪽으로 치우친다.
+   오른쪽 안쪽 여백에서 그만큼 빼야 실제로 가운데에 온다. */
+  padding: 2px calc(8px - 0.16em) 0 8px;
   white-space: nowrap;
 }
 .row__tag--win { color: #fff; background: var(--blood); border-color: var(--blood); }
@@ -1075,7 +1079,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border: 2px solid var(--ink);
-  padding: 5px 13px 3px;
+  padding: 5px calc(13px - 0.16em) 3px 13px;
   white-space: nowrap;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
@@ -1194,7 +1198,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 @media (max-width: 720px) {
-  .nav__signin, .nav__signout { font-size: 11px; letter-spacing: 0.08em; padding: 4px 9px 2px; }
+  .nav__signin, .nav__signout { font-size: 11px; letter-spacing: 0.08em; padding: 4px calc(9px - 0.08em) 2px 9px; }
   .nav__user { display: none; }
   .auth__panel { box-shadow: 7px 7px 0 var(--key); }
 }
@@ -1210,7 +1214,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--key);
   color: #fff;
   border: 2px solid var(--key);
-  padding: 5px 13px 3px;
+  padding: 5px calc(13px - 0.16em) 3px 13px;
   white-space: nowrap;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
@@ -1390,7 +1394,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .admin__form { position: static; }
 }
 @media (max-width: 720px) {
-  .nav__manage { font-size: 11px; letter-spacing: 0.08em; padding: 4px 9px 2px; }
+  .nav__manage { font-size: 11px; letter-spacing: 0.08em; padding: 4px calc(9px - 0.08em) 2px 9px; }
   .admin__row { grid-template-columns: auto minmax(0, 1fr); }
   .admin__actions { grid-column: 1 / -1; }
 }
