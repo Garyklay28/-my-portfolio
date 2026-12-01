@@ -76,25 +76,6 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
               </div>
             ))}
           </div>
-
-          {PROFILE.tools?.length > 0 && (
-            <div className="block">
-              <h4 className="block__head">Workflow &amp; Skills / 工作流与技能</h4>
-              <ul className="tools">
-                {PROFILE.tools.map((t) => (
-                  <li className="tool" key={t.id}>
-                    <ToolMark id={t.id} logo={t.logo} alt={t.name} />
-                    <div className="tool__text">
-                      <span className="row__main">{t.name}</span>
-                      <span className="row__sub">
-                        {[t.cn, t.use, t.useEn].filter(Boolean).join(' · ')}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
 
         <div>
@@ -117,6 +98,25 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
               </div>
             ))}
           </div>
+
+          {PROFILE.tools?.length > 0 && (
+            <div className="block">
+              <h4 className="block__head">Workflow &amp; Skills / 工作流与技能</h4>
+              <ul className="tools">
+                {PROFILE.tools.map((t) => (
+                  <li className="tool" key={t.id}>
+                    <ToolMark id={t.id} logo={t.logo} alt={t.name} />
+                    <div className="tool__text">
+                      <span className="row__main">{t.name}</span>
+                      <span className="row__sub">
+                        {[t.cn, t.use, t.useEn].filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
         </div>
 
