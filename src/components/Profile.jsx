@@ -75,7 +75,7 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
                     <div className="tool__text">
                       <span className="row__main">{t.name}</span>
                       <span className="row__sub">
-                        {[t.cn, t.use].filter(Boolean).join(' · ')}
+                        {[t.cn, t.use, t.useEn].filter(Boolean).join(' · ')}
                       </span>
                     </div>
                   </li>
