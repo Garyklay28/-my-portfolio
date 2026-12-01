@@ -548,10 +548,18 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   height: 100%;
   overflow: hidden;
   background: var(--paper-2);
-  border: 1px solid var(--ink-15);
+  /* 不要描边：全站 box-sizing 是 border-box，1px 边框会把图片往里挤 1px，
+     露出底下的浅色背景，看起来就是一圈白框。
+     테두리 없음: 전역 box-sizing 이 border-box 라 1px 테두리가 이미지를 1px 안으로 밀어
+     밑의 밝은 배경이 드러나며 흰 테두리처럼 보인다. */
+  border: 0;
+  /* 软包的圆角 / 쿠션 패널의 둥근 모서리 */
+  border-radius: clamp(10px, 1.1vw, 18px);
   /* 互相叠着时，影子负责把每一张的边界分开
      서로 겹칠 때 그림자가 각 장의 경계를 구분해 줌 */
-  box-shadow: 0 14px 28px -20px rgba(13, 13, 13, 0.6);
+  box-shadow:
+    0 12px 26px -16px rgba(13, 13, 13, 0.5),
+    0 3px 8px -4px rgba(13, 13, 13, 0.26);
   /* 比站内其它过渡更慢、更平，这样"抽出来"是柔和的而不是弹出来的
      사이트의 다른 전환보다 느리고 완만하게 — 튀어나오지 않고 부드럽게 뽑혀 나오도록 */
   transition:
@@ -574,6 +582,41 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   box-shadow:
     0 34px 54px -22px rgba(13, 13, 13, 0.45),
     0 10px 20px -10px rgba(13, 13, 13, 0.24);
+}
+
+/* 四边的软包质感：顶边受光、底边与两侧内收变暗，边缘像被绷起来一样鼓出来。
+   inset 阴影画在背景之上、子元素之下，会被图片盖掉，所以单独用一层覆在图片上方。
+   네 변의 쿠션 질감: 윗변은 빛을 받고 아랫변·양옆은 안쪽으로 어두워져 가장자리가 부푼 느낌.
+   inset 그림자는 자식 요소 아래에 그려져 이미지에 가리므로, 이미지 위에 별도 레이어로 올린다. */
+.arc__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    /* 四边一圈均匀的内收暗部 —— 软包鼓起来主要靠这一层
+       네 변을 고르게 감싸는 안쪽 음영 — 쿠션이 부푼 느낌의 핵심 */
+    inset 0 0 18px -4px rgba(0, 0, 0, 0.44),
+    /* 顶边受光，像绷紧的面料迎着光 / 윗변이 빛을 받는 팽팽한 천처럼 */
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.58),
+    inset 0 9px 15px -9px rgba(255, 255, 255, 0.34),
+    /* 底边压暗，整张被顶出页面 / 아랫변을 눌러 전체가 앞으로 밀려 나옴 */
+    inset 0 -1.5px 0.5px rgba(0, 0, 0, 0.42),
+    inset 0 -13px 20px -10px rgba(0, 0, 0, 0.38);
+  transition: box-shadow 0.55s cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+
+/* 抽出来的那张受光更足，鼓得更明显 / 뽑혀 나온 장은 빛을 더 받아 더 도드라짐 */
+.arc__item:hover .arc__card::after,
+.arc__item:focus-visible .arc__card::after {
+  box-shadow:
+    inset 0 0 22px -5px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 11px 18px -10px rgba(255, 255, 255, 0.44),
+    inset 0 -1.5px 0.5px rgba(0, 0, 0, 0.36),
+    inset 0 -15px 24px -11px rgba(0, 0, 0, 0.32);
 }
 
 .arc__img {
