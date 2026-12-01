@@ -53,6 +53,67 @@ export default function App() {
   // 详情：{ list, index } —— list 让图片页每个项目各自独立翻页
   const [detail, setDetail] = useState(null)
 
+  // 记住点开详情时在哪个标签页、滚动到哪里，关掉后原样回去
+  // 상세를 열 때의 탭과 스크롤 위치를 기억해, 닫으면 그대로 돌아감
+  const detailRef = useRef(null)
+  const pushedRef = useRef(false)     // 是否往浏览器历史压过记录 / 히스토리에 기록을 넣었는지
+  const skipRestoreRef = useRef(false) // 用户自己切了标签页时就别再跳回去 / 사용자가 직접 탭을 바꾼 경우 복귀하지 않음
+  const pendingScrollRef = useRef(null)
+
+  useEffect(() => { detailRef.current = detail }, [detail])
+
+  const openDetail = useCallback((list, index, origin) => {
+    setDetail({ list, index, origin: origin ?? { tab, scrollY: window.scrollY } })
+    // 压一条历史记录：手机和浏览器的「返回」就会先关掉详情，而不是直接离开网站
+    // 히스토리를 하나 쌓아, 휴대폰·브라우저의 "뒤로"가 사이트를 떠나지 않고 상세만 닫도록
+    window.history.pushState({ pfDetail: true }, '')
+    pushedRef.current = true
+  }, [tab])
+
+  const applyClose = useCallback((restore) => {
+    const d = detailRef.current
+    setDetail(null)
+    if (restore && d?.origin) {
+      setTab(d.origin.tab)
+      pendingScrollRef.current = d.origin.scrollY
+    }
+  }, [])
+
+  /** 关闭详情并回到点开之前的位置 / 상세를 닫고 열기 전 위치로 복귀 */
+  const closeDetail = useCallback(() => {
+    if (pushedRef.current) window.history.back() // 真正的关闭在 popstate 里做 / 실제 닫기는 popstate 에서
+    else applyClose(true)
+  }, [applyClose])
+
+  /** 用户主动切标签页时关掉详情，但不跳回原处 / 사용자가 탭을 바꿀 때는 닫되 복귀하지 않음 */
+  const dismissDetail = useCallback(() => {
+    if (!detailRef.current) return
+    if (pushedRef.current) {
+      skipRestoreRef.current = true
+      window.history.back()
+    } else {
+      setDetail(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    const onPop = () => {
+      pushedRef.current = false
+      applyClose(!skipRestoreRef.current)
+      skipRestoreRef.current = false
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [applyClose])
+
+  // 详情关掉之后，滚回点开时的位置 / 상세를 닫은 뒤 열 때의 스크롤 위치로 이동
+  useEffect(() => {
+    if (detail || pendingScrollRef.current == null) return
+    const y = pendingScrollRef.current
+    pendingScrollRef.current = null
+    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))
+  }, [detail, tab])
+
   // ---------- 手机左右滑动切换 / 모바일 스와이프 전환 ----------
   const mainRef = useRef(null)
   const panelRef = useRef(null)
@@ -63,13 +124,13 @@ export default function App() {
   // 스와이프 전환 시 페이지 맨 위가 아니라 콘텐츠 시작 지점에 머물러, 매번 다시 내릴 필요 없음
   const swipeTo = useCallback((id) => {
     setTab(id)
-    setDetail(null)
+    dismissDetail()
     const panel = panelRef.current
     if (!panel) return
     const navH = document.querySelector('.nav')?.offsetHeight ?? 0
     const top = panel.getBoundingClientRect().top + window.scrollY - navH
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' })
-  }, [])
+  }, [dismissDetail])
 
   useSwipeTabs(mainRef, panelRef, {
     canPrev: () => tabIndex > 0,
@@ -80,11 +141,10 @@ export default function App() {
 
   const goTab = useCallback((id) => {
     setTab(id)
-    setDetail(null)
+    dismissDetail()
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
+  }, [dismissDetail])
 
-  const openDetail = useCallback((list, index) => setDetail({ list, index }), [])
 
   // 简介里的影片经历 → 切到影片板块并打开对应作品
   // 프로필의 필모 → Film 탭으로 전환 후 해당 작품 열기
@@ -92,9 +152,10 @@ export default function App() {
     const films = content.films ?? []
     const index = findFilmIndex(films, creditTitle)
     if (index < 0) return
+    const origin = { tab: 'profile', scrollY: window.scrollY }
     setTab('film')
-    setDetail({ list: films, index })
-  }, [content.films])
+    openDetail(films, index, origin)
+  }, [content.films, openDetail])
 
   const step = useCallback(
     (delta) =>
@@ -228,7 +289,7 @@ export default function App() {
         <WorkDetail
           works={detail.list}
           index={detail.index}
-          onClose={() => setDetail(null)}
+          onClose={closeDetail}
           onStep={step}
         />
       )}
