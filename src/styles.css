@@ -875,18 +875,32 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(18px, 3vw, 46px);
+  gap: clamp(14px, 2vw, 30px);
   padding-block: clamp(30px, 4.5vw, 60px);
   border-bottom: var(--rule);
 }
 .laurels__img {
-  height: clamp(52px, 6vw, 86px);
+  height: clamp(46px, 5.2vw, 88px);
   width: auto;
   max-width: 100%;
+  /* 真要挤不下时允许缩小，object-fit 保证比例不变形
+     정말 공간이 모자라면 축소 허용, object-fit 이 비율을 지켜 줌 */
+  min-width: 0;
   object-fit: contain;
   background: none;
   border: none;
   transition: transform 0.35s var(--ease);
+}
+
+/* 桌面端：七枚桂冠排成一行，等距铺满整行，右侧不再留空、也不会掉到第二行。
+   手机端仍然自动换行，否则单枚会小到看不清。
+   데스크톱: 월계관 7개를 한 줄에, 등간격으로 가로폭을 채워 오른쪽이 비거나
+   일곱 번째가 둘째 줄로 내려가지 않음. 모바일은 계속 줄바꿈(한 줄이면 너무 작아짐). */
+@media (min-width: 900px) {
+  .laurels {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
 }
 .laurels__img:hover { transform: scale(1.06); }
 
