@@ -947,6 +947,62 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .row__tag--win { color: #fff; background: var(--blood); border-color: var(--blood); }
 
 /* ============================================================
+   工作流与技能 workflow & skills
+   워크플로 & 스킬
+   ============================================================ */
+
+/* 横跨 .cols 的两栏，图标才排得开 / .cols 의 두 단을 가로질러 아이콘을 펼침 */
+.block--wide {
+  grid-column: 1 / -1;
+  margin-top: clamp(30px, 4vw, 52px);
+}
+
+.tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* 九项正好 3×3，最后一行不会只剩孤零零一个
+     9개 항목이 정확히 3×3 이 되어 마지막 줄에 하나만 남지 않음 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2.4vw, 38px);
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: var(--rule);
+  min-width: 0;
+}
+
+.tool__mark {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  /* 和海报一样有一点浮起来的厚度 / 포스터처럼 살짝 떠 있는 두께감 */
+  box-shadow: 0 2px 5px -2px rgba(13, 13, 13, 0.45);
+  transition: transform var(--t-fast) var(--ease);
+}
+.tool:hover .tool__mark { transform: translateY(-2px) scale(1.06); }
+
+/* 换成官方图标文件时，自己带透明背景，就不再加投影
+   공식 아이콘 파일로 바꾸면 자체 배경이 있으므로 그림자를 빼고 비율만 맞춤 */
+.tool__mark--file { object-fit: contain; box-shadow: none; border-radius: 7px; }
+.tool__mark--blank { background: var(--paper-2); }
+
+.tool__text { min-width: 0; }
+
+@media (max-width: 900px) {
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tools { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
    CONTACT / FOOTER
    ============================================================ */
 .contact { border-top: 2px solid var(--ink); background: var(--ink); color: var(--paper); margin-top: clamp(40px, 6vw, 80px); }

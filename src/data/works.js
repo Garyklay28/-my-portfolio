@@ -71,6 +71,21 @@ export const PROFILE = {
     { org: 'Korean Society of Visual Studies', role: 'Operations Assistant' },
     { org: '2026 FIRST International Film Festival — Surprise Selection Committee', role: 'Member' },
   ],
+  // 工作流与技能。logo 留空就用 ToolMark.jsx 里画好的图标；
+  // 想换成官方图标，把文件放进 public/images/tools/ 后在这里填 logo: '/images/tools/xxx.png' 即可。
+  // 워크플로 & 스킬. logo 가 비어 있으면 ToolMark.jsx 의 아이콘을 사용하고,
+  // 공식 아이콘으로 바꾸려면 파일을 public/images/tools/ 에 넣고 logo 경로만 적으면 된다.
+  tools: [
+    { id: 'resolve',    name: 'DaVinci Resolve',   cn: '达芬奇',  use: '调色 · 剪辑' },
+    { id: 'premiere',   name: 'Premiere Pro',      cn: '',        use: '剪辑 · 后期' },
+    { id: 'capcut',     name: 'CapCut',            cn: '剪映',    use: '快剪 · 短视频' },
+    { id: 'lightroom',  name: 'Lightroom Classic', cn: '',        use: '调色 · 修图' },
+    { id: 'finalcut',   name: 'Final Cut Pro',     cn: '',        use: '剪辑' },
+    { id: 'obs',        name: 'OBS Studio',        cn: '',        use: '录制 · 直播' },
+    { id: 'tapnow',     name: 'Tap Now',           cn: '',        use: 'AI 影像' },
+    { id: 'higgsfield', name: 'Higgsfield',        cn: '',        use: 'AI 影像' },
+    { id: 'claude',     name: 'Claude Code',       cn: '',        use: '网站开发' },
+  ],
   awards: [
     { festival: 'New York Independent Art Film Festival', prize: 'Best Student Film', status: 'Winner' },
     { festival: 'Independent Shorts Awards', prize: 'Best Student Film', status: 'Winner' },

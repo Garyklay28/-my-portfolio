@@ -1,5 +1,6 @@
 import { PROFILE as FALLBACK } from '../data/works.js'
 import SmartImage from './SmartImage.jsx'
+import ToolMark from './ToolMark.jsx'
 import { findFilmIndex } from '../lib/matchFilm.js'
 
 export default function Profile({ profile, films = [], onOpenFilm }) {
@@ -98,6 +99,27 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
             ))}
           </div>
         </div>
+
+        {/* 软件图标需要横向铺开，所以这一块横跨两栏
+            소프트웨어 아이콘은 가로로 펼쳐야 해서 이 블록만 두 단을 가로지름 */}
+        {PROFILE.tools?.length > 0 && (
+          <div className="block block--wide">
+            <h4 className="block__head">Workflow &amp; Skills / 工作流与技能</h4>
+            <ul className="tools">
+              {PROFILE.tools.map((t) => (
+                <li className="tool" key={t.id}>
+                  <ToolMark id={t.id} logo={t.logo} alt={t.name} />
+                  <div className="tool__text">
+                    <span className="row__main">{t.name}</span>
+                    <span className="row__sub">
+                      {[t.cn, t.use].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   )
