@@ -983,9 +983,16 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .tool:hover .tool__mark { transform: translateY(-2px) scale(1.06); }
 
-/* 换成官方图标文件时，自己带透明背景，就不再加投影
-   공식 아이콘 파일로 바꾸면 자체 배경이 있으므로 그림자를 빼고 비율만 맞춤 */
-.tool__mark--file { object-fit: contain; box-shadow: none; border-radius: 7px; }
+/* 官方图标文件自带形状与透明背景：不裁圆角（会切掉场记板的斜边），
+   投影改用 drop-shadow，沿图标轮廓而不是方框。
+   공식 아이콘 파일은 자체 형태와 투명 배경을 가짐: 모서리를 깎지 않고(슬레이트의 사선이 잘림),
+   그림자는 drop-shadow 로 바꿔 사각형이 아닌 아이콘 윤곽을 따라간다. */
+.tool__mark--file {
+  object-fit: contain;
+  box-shadow: none;
+  border-radius: 0;
+  filter: drop-shadow(0 1px 2px rgba(13, 13, 13, 0.22));
+}
 .tool__mark--blank { background: var(--paper-2); }
 
 .tool__text { min-width: 0; }

@@ -76,14 +76,14 @@ export const PROFILE = {
   // 워크플로 & 스킬. logo 가 비어 있으면 ToolMark.jsx 의 아이콘을 사용하고,
   // 공식 아이콘으로 바꾸려면 파일을 public/images/tools/ 에 넣고 logo 경로만 적으면 된다.
   tools: [
-    { id: 'resolve',    name: 'DaVinci Resolve',   cn: '达芬奇',  use: '调色 · 剪辑' },
+    { id: 'resolve',    name: 'DaVinci Resolve',   cn: '达芬奇',  use: '调色 · 剪辑',   logo: '/images/tools/resolve.png' },
     { id: 'premiere',   name: 'Premiere Pro',      cn: '',        use: '剪辑 · 后期' },
-    { id: 'capcut',     name: 'CapCut',            cn: '剪映',    use: '快剪 · 短视频' },
+    { id: 'capcut',     name: 'CapCut',            cn: '剪映',    use: '快剪 · 短视频', logo: '/images/tools/capcut.png' },
     { id: 'lightroom',  name: 'Lightroom Classic', cn: '',        use: '调色 · 修图' },
-    { id: 'finalcut',   name: 'Final Cut Pro',     cn: '',        use: '剪辑' },
+    { id: 'finalcut',   name: 'Final Cut Pro',     cn: '',        use: '剪辑',         logo: '/images/tools/finalcut.png' },
     { id: 'obs',        name: 'OBS Studio',        cn: '',        use: '录制 · 直播' },
-    { id: 'tapnow',     name: 'Tap Now',           cn: '',        use: 'AI 影像' },
-    { id: 'higgsfield', name: 'Higgsfield',        cn: '',        use: 'AI 影像' },
+    { id: 'tapnow',     name: 'Tap Now',           cn: '',        use: 'AI 影像',      logo: '/images/tools/tapnow.png' },
+    { id: 'higgsfield', name: 'Higgsfield',        cn: '',        use: 'AI 影像',      logo: '/images/tools/higgsfield.png' },
     { id: 'claude',     name: 'Claude Code',       cn: '',        use: '网站开发' },
   ],
   awards: [
