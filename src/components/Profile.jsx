@@ -74,7 +74,6 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
                   <button className="row__link" onClick={() => onOpenFilm(c.title)}>
                     <span className="row__main">{c.title} <span className="row__go" aria-hidden="true">→</span></span>
                     <span className="row__sub">{c.role}</span>
-                    <span className="row__hint">点开看这部片 / 이 작품 보기</span>
                   </button>
                 ) : (
                   <div>

@@ -657,6 +657,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .row__link {
   display: block;
   width: 100%;
+  /* 去掉按钮自带的上下 1px 内边距，可点的行才能和普通行一样高
+     버튼 기본 상하 1px 패딩 제거, 클릭 가능한 행과 일반 행의 높이를 동일하게 */
+  padding: 0;
   text-align: left;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -672,17 +675,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .row__link:hover .row__go,
 .row__link:focus-visible .row__go { opacity: 1; transform: translateX(0); }
-.row__hint {
-  display: block;
-  margin-top: 2px;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  color: var(--key);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.row__link:hover .row__hint,
-.row__link:focus-visible .row__hint { opacity: 1; }
 .row__link:focus-visible { outline: 2px solid var(--key); outline-offset: 3px; }
 .row__sub { display: block; font-size: 13.5px; color: var(--ink-60); margin-top: 2px; line-height: 1.5; }
 .row__tag {
