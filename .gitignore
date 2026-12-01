@@ -30,3 +30,16 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# --- 影片成片 / 작품 영상 ---
+# 这些是 scripts/prepare-videos.sh 从外接硬盘上的母带转出来的，属于生成物，不进仓库。
+# GitHub 单文件上限 100MB，这里最大的 hutong.mp4 有 383MB，推上去会被直接拒绝。
+# 换电脑或重装之后，接上母带硬盘跑一次就全回来了：
+#   ./scripts/prepare-videos.sh "/Volumes/你的硬盘/作品集网站国内原片"
+# 线上那份在阿里云 OSS 上，不依赖这个仓库。
+#
+# 이 파일들은 scripts/prepare-videos.sh 가 외장 드라이브의 마스터에서 생성한 산출물로 저장소에 넣지 않는다.
+# GitHub 단일 파일 한도는 100MB 이고 hutong.mp4 는 383MB 라 푸시가 거부된다.
+# 재설치 시 마스터 드라이브를 연결하고 위 스크립트를 한 번 실행하면 복구된다.
+public/videos/*.mp4
+!public/videos/*-trailer.mp4

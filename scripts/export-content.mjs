@@ -72,7 +72,36 @@ function existingFor(slug) {
   return hit ? `/images/posters/${hit}` : null
 }
 
-const notes = { downloaded: [], reused: [], remoteVideo: [], missing: [] }
+/** 国内版用本地 MP4 顶掉境外视频。键是影片标题，值是 public/videos/ 下的文件名（不含后缀）。
+ *
+ *  只影响国内版：国际版在运行时直接读 Supabase，根本不读这个生成出来的文件。
+ *  所以这里换地址不会动到 Vercel 上那个站，也不用改数据库。
+ *
+ *  국내판만 해외 영상을 로컬 MP4 로 대체한다. 키는 작품 제목, 값은 public/videos/ 의 파일명(확장자 제외).
+ *  국제판은 런타임에 Supabase 를 직접 읽으므로 이 파일을 보지 않아 영향이 없다. */
+const LOCAL_VIDEO = {
+  'The Little Postman with a Gun': 'postman',
+  'Digestion': 'digestion',
+  'Time Price': 'time-price',
+  'Hutong': 'hutong',
+  'The Eggplant Grower': 'eggplant',
+  'Echo': 'echo',
+  'WHO I AM': 'who-i-am',
+  'Frst Step': 'frst-step',
+  'Shadow in the Stairwell': 'stairwell',
+  'I Have No Time': 'i-have-no-time',
+  'Lost Memory': 'lost-memory',
+}
+
+/** 本地有转好的片子就用本地的 / 로컬 변환본이 있으면 그것을 사용 */
+function localVideoFor(title) {
+  const name = LOCAL_VIDEO[title]
+  if (!name) return null
+  const rel = `/videos/${name}.mp4`
+  return existsSync(join(ROOT, 'public', 'videos', `${name}.mp4`)) ? rel : null
+}
+
+const notes = { downloaded: [], reused: [], remoteVideo: [], missing: [], localVideo: [] }
 
 async function download(url, slug) {
   const m = url.match(/\.(png|jpe?g|webp|gif|avif)(\?|$)/i)
@@ -126,8 +155,15 @@ const asgRows = asgRes.ok ? await asgRes.json() : null
 const films = []
 for (const r of workRows) {
   const image = await localiseImage(r.image_url, r.video_url, r.title)
-  if (r.video_url && /^https?:/.test(r.video_url) && !r.video_url.startsWith('/')) {
-    notes.remoteVideo.push(`${r.title}  →  ${r.video_url}`)
+
+  // 本地有片子就用本地的，没有才退回数据库里那个地址
+  // 로컬 영상이 있으면 사용하고, 없을 때만 DB 주소로 폴백
+  const local = localVideoFor(r.title)
+  const video = local || r.video_url || ''
+  if (local) {
+    notes.localVideo.push(`${r.title}  →  ${local}`)
+  } else if (video && /^https?:/.test(video)) {
+    notes.remoteVideo.push(`${r.title}  →  ${video}`)
   }
   films.push({
     id: r.id,
@@ -137,7 +173,7 @@ for (const r of workRows) {
     role: r.role || '',
     image,
     ratio: r.ratio || '16 / 9',
-    ...(r.video_url ? { video: r.video_url } : {}),
+    ...(video ? { video } : {}),
     body: r.body || '',
     bodyEn: r.body_en || '',
   })
@@ -223,6 +259,10 @@ if (notes.downloaded.length) {
   notes.downloaded.forEach((s) => console.log('  ' + s))
 }
 if (notes.reused.length) console.log(`\n复用已有图片 / 기존 이미지 재사용: ${notes.reused.length}`)
+if (notes.localVideo.length) {
+  console.log(`\n用本地视频 / 로컬 영상 사용 (${notes.localVideo.length}):`)
+  notes.localVideo.forEach((s) => console.log('  ' + s))
+}
 if (notes.missing.length) {
   console.log(`\n⚠️  没有海报 / 포스터 없음:`)
   notes.missing.forEach((s) => console.log('  ' + s))

@@ -6,7 +6,7 @@
 //    내용 변경은 사이트의 Manage 에서 하고 npm run export:content 를 다시 실행한다.
 //    손으로 작성한 소프트웨어 목록은 src/data/tools.js 에 있으며 덮어쓰이지 않는다.
 //
-// 生成时间 / 생성 시각: 2026-12-01T16:01:04.642Z
+// 生成时间 / 생성 시각: 2026-12-01T18:52:02.078Z
 
 import { TOOLS } from './tools.js'
 
@@ -244,7 +244,7 @@ export const FILMS = [
     "role": "Director · Screenwriter · Editor",
     "image": "/images/posters/postman.png",
     "ratio": "2 / 3",
-    "video": "https://youtu.be/BQJUhtyMa8w",
+    "video": "/videos/postman.mp4",
     "body": "屡获殊荣的《持枪信使》。一名邮差在送出最后一封信之前，决定改写它的内容。影片入围并获得纽约独立艺术电影节最佳学生影片、获得 Independent Shorts Awards International Film Festival 春季单元最佳学生电影，罗马 Prisma 电影奖春季单元最佳男主角与最佳海报。",
     "bodyEn": "The award-winning feature The Little Postman with a Gun. A postman decides to rewrite the last letter before delivering it. Winner of Best Student Film at the New York Independent Art Film Festival; Best Student Film in the Spring season of the Independent Shorts Awards International Film Festival; and Best Actor and Best Poster in the Spring season of the Rome Prisma Film Awards."
   },
@@ -256,7 +256,7 @@ export const FILMS = [
     "role": "Sound Supervisor",
     "image": "/images/posters/digestion.jpeg",
     "ratio": "2 / 3",
-    "video": "https://youtu.be/xHUnUHWzx7k",
+    "video": "/videos/digestion.mp4",
     "body": "实验／艺术片。声音统筹，负责整片的录音规划与声音录制。",
     "bodyEn": "An experimental art film. As Sound Supervisor, responsible for the production sound plan and all location recording."
   },
@@ -268,7 +268,7 @@ export const FILMS = [
     "role": "Editor · Colorist · Re-recording Mixer",
     "image": "/images/posters/time-price.jpg",
     "ratio": "16 / 9",
-    "video": "https://youtu.be/ySFUfOJ6FQY",
+    "video": "/videos/time-price.mp4",
     "body": "",
     "bodyEn": ""
   },
@@ -280,7 +280,7 @@ export const FILMS = [
     "role": "Director of Photography · Gaffer · Sound Supervisor",
     "image": "/images/films/hutong.png",
     "ratio": "8 / 5",
-    "video": "https://youtu.be/SuNv5JXbuHc",
+    "video": "/videos/hutong.mp4",
     "body": "纪录片。同时担任摄影指导、灯光与声音统筹。窄巷空间里以自然光为主，最小化设备介入。",
     "bodyEn": "A documentary on which I was simultaneously DP, gaffer and sound supervisor — available light in narrow alleys, with the smallest possible equipment footprint."
   },
@@ -292,7 +292,7 @@ export const FILMS = [
     "role": "Sound Supervisor",
     "image": "/images/posters/eggplant.png",
     "ratio": "2 / 3",
-    "video": "https://youtu.be/9Gp_-wsp-C4",
+    "video": "/videos/eggplant.mp4",
     "body": "纪录片声音统筹。长期跟拍的现场录音，重点是在不干扰被摄者的前提下拿到干净的对白。",
     "bodyEn": "Sound Supervisor on a long-form observational documentary. The challenge was clean dialogue captured without ever intruding on the subject."
   },
@@ -304,7 +304,7 @@ export const FILMS = [
     "role": "Editor · Colorist · Re-recording Mixer",
     "image": "/images/stills/echo/still-01.jpg",
     "ratio": "16 / 9",
-    "video": "https://youtu.be/hl2OJFIZGh8",
+    "video": "/videos/echo.mp4",
     "body": "短片《回声》。一人完成剪辑、调色与 2.0 立体声终混三道后期工序。",
     "bodyEn": "The short film Echo. Edit, colour grade and the final 2.0 stereo mix — all three post departments handled single-handedly."
   },
@@ -316,7 +316,7 @@ export const FILMS = [
     "role": "Director / Screenwriter / Editor",
     "image": "/images/posters/who-i-am.png",
     "ratio": "16 / 9",
-    "video": "https://pzodtjrifxvcybhmbvlk.supabase.co/storage/v1/object/public/media/videos/1789884068357-5czril.mp4",
+    "video": "/videos/who-i-am.mp4",
     "body": "彩虹七色的尽头，我的模样。",
     "bodyEn": "At the end of the rainbow's seven colors, the shape of me."
   },
@@ -328,7 +328,7 @@ export const FILMS = [
     "role": "Director / Screenwriter / Editor",
     "image": "/images/posters/frst-step.jpg",
     "ratio": "2 / 3",
-    "video": "https://youtu.be/kxzhxruJoOk",
+    "video": "/videos/frst-step.mp4",
     "body": "",
     "bodyEn": ""
   },
@@ -340,7 +340,7 @@ export const FILMS = [
     "role": "Director · Editor · Colorist",
     "image": "/images/films/stairwell.png",
     "ratio": "8 / 5",
-    "video": "https://youtu.be/t2BFKtzdXjU",
+    "video": "/videos/stairwell.mp4",
     "body": "短片。导演／剪辑／调色。全片在一个楼梯间内完成，用蒙太奇叙事完成讲叙。",
     "bodyEn": "A short film directed, edited and graded solo. Shot entirely inside a single stairwell, the story is carried by montage."
   },
@@ -352,7 +352,7 @@ export const FILMS = [
     "role": "Production Sound Mixer",
     "image": "/images/posters/i-have-no-time.jpg",
     "ratio": "16 / 9",
-    "video": "https://youtu.be/eq5Kz0vHNG8",
+    "video": "/videos/i-have-no-time.mp4",
     "body": "",
     "bodyEn": ""
   },
@@ -364,7 +364,7 @@ export const FILMS = [
     "role": "Storyboard Supervisor / Sound Supervisor",
     "image": "/images/posters/lost-memory.jpg",
     "ratio": "16 / 9",
-    "video": "https://youtu.be/dn9qF7N64bc",
+    "video": "/videos/lost-memory.mp4",
     "body": "",
     "bodyEn": ""
   },
