@@ -799,6 +799,32 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .detail__video { width: 100%; height: auto; display: block; background: #000; aspect-ratio: 16 / 9; border: 0; }
 .detail__body { position: sticky; top: calc(var(--nav-h) + 28px); }
+
+/* 手机横屏（以及任何很矮的窗口）：把视频收进屏幕高度里。
+   原来 16:9 按整宽铺开会比屏幕还高（812×375 的屏上视频有 410px 高），
+   看全必须滚动，于是只能去点播放器的全屏按钮 —— 一进系统自带的全屏播放器，
+   我这边的「← CLOSE」就被盖住了，而那层界面是浏览器的，加不了按钮进去。
+   让视频一开始就放得下，就不必进全屏，返回按钮始终在上面。
+
+   모바일 가로(및 높이가 낮은 모든 창): 영상을 화면 높이 안에 들어오게 한다.
+   16:9 를 전체 폭으로 펼치면 화면보다 높아져(812×375 화면에서 영상 높이 410px)
+   전체를 보려면 스크롤해야 하고, 결국 플레이어의 전체화면 버튼을 누르게 된다.
+   시스템 전체화면 플레이어로 들어가면 '← CLOSE' 가 가려지는데,
+   그 UI 는 브라우저의 것이라 버튼을 넣을 수 없다.
+   처음부터 들어가게 하면 전체화면이 필요 없고 닫기 버튼이 항상 보인다. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .detail__grid { padding-block: 12px 24px; gap: 16px; }
+  .detail__media { display: flex; justify-content: center; background: #000; }
+  .detail__video {
+    /* 100dvh 跟着手机地址栏的伸缩走，比 100vh 准
+       100dvh 는 주소창 변화에 맞춰져 100vh 보다 정확하다 */
+    max-height: calc(100dvh - 104px);
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}
+
 .detail__index {
   font-family: var(--display);
   font-size: clamp(44px, 7vw, 96px);
@@ -1119,6 +1145,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .hero__grid { grid-template-columns: 1fr; align-items: start; }
   .detail__grid { grid-template-columns: 1fr; }
   .detail__body { position: static; }
+  /* 触屏上「关闭」要够大才好点 / 터치에서는 '닫기' 가 충분히 커야 누르기 쉽다 */
+  .detail__close { font-size: 16px; padding: 9px 18px 7px; }
   .profile__intro { grid-template-columns: 1fr; }
   .laurels__grid { grid-template-columns: repeat(3, 1fr); }
   .cols { grid-template-columns: 1fr; }
