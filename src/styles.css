@@ -1061,6 +1061,27 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 
 /* ============================================================
+   滚动浮现 scroll reveal / 스크롤 페이드인
+   ============================================================ */
+
+/* 这两个 class 由脚本加上，不写在 HTML 里：
+   脚本没跑时页面照常完整显示，不会变成空白。
+   이 두 class 는 스크립트가 붙이며 HTML 에는 없다:
+   스크립트가 실행되지 않아도 페이지는 그대로 모두 보인다. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.75s var(--ease) var(--reveal-delay, 0ms),
+    transform 0.75s var(--ease) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============================================================
    CONTACT / FOOTER
    ============================================================ */
 .contact { border-top: 2px solid var(--ink); background: var(--ink); color: var(--paper); margin-top: clamp(40px, 6vw, 80px); }

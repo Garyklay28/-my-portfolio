@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { PROFILE, TABS, FILMS } from './data/works.js'
 import { loadContent } from './lib/content.js'
 import { useSwipeTabs } from './lib/useSwipeTabs.js'
+import { useReveal } from './lib/useReveal.js'
 import { findFilmIndex } from './lib/matchFilm.js'
 import FilmSection from './components/FilmSection.jsx'
 import AssignmentSection from './components/AssignmentSection.jsx'
@@ -141,6 +142,9 @@ export default function App() {
     onPrev: () => swipeTo(TAB_IDS[tabIndex - 1]),
     onNext: () => swipeTo(TAB_IDS[tabIndex + 1]),
   })
+
+  // 滚动到哪里，哪里的内容才柔和浮现 / 스크롤이 닿는 곳의 콘텐츠가 부드럽게 떠오름
+  useReveal([tab, content])
 
   const goTab = useCallback((id) => {
     setTab(id)

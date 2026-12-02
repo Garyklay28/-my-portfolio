@@ -12,7 +12,6 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
 
   // 鼠标划过影片经历时，左侧浮出那部片的海报
   // 필모에 마우스를 올리면 왼쪽에 해당 작품의 포스터가 떠오름
-  const colsRef = useRef(null)
   // 海报贴着影片经历那一栏的左侧，所以用右栏本身当定位基准
   // 포스터를 필모 단의 왼쪽에 붙이므로 오른쪽 단 자체를 기준으로 삼음
   const anchorRef = useRef(null)
@@ -86,7 +85,7 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
         ))}
       </div>
 
-      <div className="cols" ref={colsRef} onMouseLeave={hidePeek} onBlur={hidePeek}>
+      <div className="cols">
         <div>
           <div className="block">
             <h4 className="block__head">Education / 教育背景</h4>
@@ -135,7 +134,11 @@ export default function Profile({ profile, films = [], onOpenFilm }) {
             </figure>
           )}
 
-          <div className="block">
+          {/* 收起海报的范围就是这一块本身：鼠标离开影片经历的边框即消失，
+              不用走到左边那两栏外面去
+              포스터를 닫는 범위는 이 블록 자체: 필모 영역을 벗어나면 바로 사라지며
+              왼쪽 단들 바깥까지 갈 필요가 없음 */}
+          <div className="block" onMouseLeave={hidePeek} onBlur={hidePeek}>
             <h4 className="block__head">Film Credits / 影片经历</h4>
             {PROFILE.credits.map((c) => (
               <div
