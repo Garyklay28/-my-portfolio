@@ -98,7 +98,23 @@ echo "③ 上传静态资源 / 정적 자산 업로드"
 ossutil cp -r -f ${UPDATE[@]+"${UPDATE[@]}"} "${CACHE_LONG[@]}" dist/ "$BUCKET/"
 
 echo
-echo "④ 单独覆盖 index.html，让它永不缓存 / index.html 만 덮어써 캐시 비활성화"
+echo "④ 重传 JS，指定 application/javascript / JS 재전송, application/javascript 지정"
+# OSS 按扩展名给 .js 打的是 text/javascript，而它的自动 gzip 白名单里只有
+# application/javascript，结果 JS 这个最大的文件反而一直没被压缩（246KB 而不是 80KB）。
+# 这里单独再传一遍并指定 Content-Type，OSS 就会压了。
+#
+# OSS 는 .js 에 text/javascript 를 부여하는데 자동 gzip 화이트리스트에는
+# application/javascript 만 있어 가장 큰 JS 가 압축되지 않는다(246KB vs 80KB).
+# Content-Type 을 지정해 다시 올리면 압축된다.
+while IFS= read -r f; do
+  rel="${f#dist/}"
+  ossutil cp -f --content-type "application/javascript" "${CACHE_LONG[@]}" \
+    "$f" "$BUCKET/$rel" >/dev/null
+  echo "   $rel"
+done < <(find dist -type f -name '*.js')
+
+echo
+echo "⑤ 单独覆盖 index.html，让它永不缓存 / index.html 만 덮어써 캐시 비활성화"
 # HTML 必须每次都重新取，否则改了内容用户还会看到旧页面。
 # HTML 은 매번 새로 받아야 내용을 바꿔도 사용자가 이전 페이지를 보지 않는다.
 ossutil cp -f "${CACHE_NONE[@]}" dist/index.html "$BUCKET/index.html"

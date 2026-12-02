@@ -6,7 +6,7 @@
 //    내용 변경은 사이트의 Manage 에서 하고 npm run export:content 를 다시 실행한다.
 //    손으로 작성한 소프트웨어 목록은 src/data/tools.js 에 있으며 덮어쓰이지 않는다.
 //
-// 生成时间 / 생성 시각: 2026-12-01T18:52:02.078Z
+// 生成时间 / 생성 시각: 2026-12-02T03:37:04.637Z
 
 import { TOOLS } from './tools.js'
 
